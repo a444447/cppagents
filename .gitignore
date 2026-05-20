@@ -1,0 +1,26 @@
+# Build artifacts
+build/
+build-*/
+cmake-build-*/
+out/
+
+# CMake FetchContent staging
+_deps/
+third_party/
+
+# Secrets
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Compiled binaries
+*.o
+*.a
+*.so
+*.dylib
+*.exe
