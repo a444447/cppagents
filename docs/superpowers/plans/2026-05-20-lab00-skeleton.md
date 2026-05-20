@@ -1,57 +1,57 @@
-# Lab 0 — Project Skeleton & CMake Implementation Plan
+# Lab 0 —— 项目骨架与 CMake 实现计划
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Set up the cppagents repository skeleton with a working top-level CMake build, FetchContent-based GoogleTest integration, and a Lab 0 self-test that proves the infrastructure works.
+**目标：** 搭起 cppagents 仓库骨架——顶层 CMake、通过 FetchContent 接入 GoogleTest、一个 Lab 0 自检测试跑绿，证明工具链端到端可用。
 
-**Architecture:** A top-level `CMakeLists.txt` orchestrates per-lab subdirectories. GoogleTest is fetched via FetchContent into the build tree (no system install required). Lab 0 contains a trivial `greet(name)` function with a gtest that verifies it — the test passing is the deliverable, proving the toolchain end-to-end works.
+**架构：** 顶层 `CMakeLists.txt` 通过 `add_subdirectory` 组织各个 lab 子目录。GoogleTest 用 FetchContent 在配置阶段拉到 build 目录里，无需系统安装。Lab 0 实现一个最简单的 `greet(name)` 函数 + 一个 gtest，**测试跑绿本身就是交付物**。
 
-**Tech Stack:** CMake ≥ 3.20, C++20, GoogleTest (via FetchContent), Bash (for convenience script).
+**技术栈：** CMake ≥ 3.20、C++20、GoogleTest（FetchContent）、Bash（便捷脚本）。
 
 ---
 
-## File Structure
+## 文件结构
 
 ```
 cppagents/
-├── CMakeLists.txt              # NEW — top-level, sets C++20, includes labs
-├── .gitignore                  # NEW
-├── .env.example                # NEW
-├── README.md                   # MODIFY — usage instructions
+├── CMakeLists.txt              # 新增 —— 顶层，设置 C++20，include 各 lab
+├── .gitignore                  # 新增
+├── .env.example                # 新增
+├── README.md                   # 修改 —— 加上使用说明
 ├── cmake/
-│   └── FetchGoogleTest.cmake   # NEW — FetchContent helper
+│   └── FetchGoogleTest.cmake   # 新增 —— FetchContent helper
 ├── labs/
 │   └── lab00_skeleton/
-│       ├── README.md           # NEW — lab guide doc (Chinese)
-│       ├── CMakeLists.txt      # NEW
+│       ├── README.md           # 新增 —— lab 引导文档（中文）
+│       ├── CMakeLists.txt      # 新增
 │       ├── include/cppagents/lab00/
-│       │   └── hello.hpp       # NEW — declares greet()
+│       │   └── hello.hpp       # 新增 —— greet() 声明
 │       ├── src/
-│       │   └── hello.cpp       # NEW — implements greet()
+│       │   └── hello.cpp       # 新增 —— greet() 实现
 │       └── tests/
-│           └── hello_test.cpp  # NEW — gtest self-test
+│           └── hello_test.cpp  # 新增 —— gtest 自检
 └── scripts/
-    └── run_all_tests.sh        # NEW — build + ctest convenience
+    └── run_all_tests.sh        # 新增 —— build + ctest 一键脚本
 ```
 
-**Responsibilities:**
-- **Top-level `CMakeLists.txt`**: sets project metadata, C++20 standard, enables testing, conditionally includes lab subdirs based on `-DCPPAGENTS_LAB=...` (default = all).
-- **`cmake/FetchGoogleTest.cmake`**: encapsulates GoogleTest FetchContent call, called once from top-level.
-- **`labs/lab00_skeleton/CMakeLists.txt`**: builds `lab00_hello` library + `lab00_hello_test` executable, registers test with CTest.
-- **`hello.hpp` / `hello.cpp`**: trivial `greet(std::string_view name) -> std::string` returning `"Hello, <name>!"`. The point is to give the test something to assert.
-- **`hello_test.cpp`**: gtest verifying `greet` output — proves compile + link + test discovery + ctest registration all work.
+**各文件职责：**
+- **顶层 `CMakeLists.txt`**：设置工程元信息、C++20 标准、启用测试、按 `-DCPPAGENTS_LAB=...` 条件 include lab 子目录（默认全部）。
+- **`cmake/FetchGoogleTest.cmake`**：封装 GoogleTest 的 FetchContent 调用，被顶层 include 一次。
+- **`labs/lab00_skeleton/CMakeLists.txt`**：构建 `lab00_hello` 库 + `lab00_hello_test` 可执行文件，注册到 CTest。
+- **`hello.hpp` / `hello.cpp`**：极简 `greet(std::string_view name) -> std::string`，返回 `"Hello, <name>!"`，只为给测试一个能断言的对象。
+- **`hello_test.cpp`**：gtest 验证 `greet` 输出，证明编译 + 链接 + 测试发现 + ctest 注册全链路通。
 
 ---
 
-## Task 1: Repository hygiene files
+## Task 1：仓库基础卫生
 
 **Files:**
 - Create: `.gitignore`
 - Create: `.env.example`
 
-- [ ] **Step 1.1: Create `.gitignore`**
+- [ ] **Step 1.1：写 `.gitignore`**
 
-Write `/Users/afourseven/GitSpace/cppagents/.gitignore`:
+写入 `/Users/afourseven/GitSpace/cppagents/.gitignore`：
 
 ```gitignore
 # Build artifacts
@@ -82,9 +82,9 @@ third_party/
 *.exe
 ```
 
-- [ ] **Step 1.2: Create `.env.example`**
+- [ ] **Step 1.2：写 `.env.example`**
 
-Write `/Users/afourseven/GitSpace/cppagents/.env.example`:
+写入 `/Users/afourseven/GitSpace/cppagents/.env.example`：
 
 ```bash
 # Copy to .env and fill in. Never commit .env.
@@ -93,7 +93,7 @@ DEEPSEEK_API_KEY=
 DEEPSEEK_BASE_URL=https://api.deepseek.com
 ```
 
-- [ ] **Step 1.3: Commit**
+- [ ] **Step 1.3：提交**
 
 ```bash
 git add .gitignore .env.example
@@ -102,14 +102,14 @@ git commit -m "chore: add gitignore and env template"
 
 ---
 
-## Task 2: GoogleTest FetchContent helper
+## Task 2：GoogleTest FetchContent helper
 
 **Files:**
 - Create: `cmake/FetchGoogleTest.cmake`
 
-- [ ] **Step 2.1: Create the helper module**
+- [ ] **Step 2.1：创建 helper 模块**
 
-Write `/Users/afourseven/GitSpace/cppagents/cmake/FetchGoogleTest.cmake`:
+写入 `/Users/afourseven/GitSpace/cppagents/cmake/FetchGoogleTest.cmake`：
 
 ```cmake
 # Pulls GoogleTest at configure time via FetchContent.
@@ -145,7 +145,7 @@ function(cppagents_add_gtest target)
 endfunction()
 ```
 
-- [ ] **Step 2.2: Commit**
+- [ ] **Step 2.2：提交**
 
 ```bash
 git add cmake/FetchGoogleTest.cmake
@@ -154,14 +154,14 @@ git commit -m "build: add GoogleTest FetchContent helper"
 
 ---
 
-## Task 3: Top-level CMakeLists.txt
+## Task 3：顶层 CMakeLists.txt
 
 **Files:**
 - Create: `CMakeLists.txt`
 
-- [ ] **Step 3.1: Write the top-level CMake file**
+- [ ] **Step 3.1：写顶层 CMake 文件**
 
-Write `/Users/afourseven/GitSpace/cppagents/CMakeLists.txt`:
+写入 `/Users/afourseven/GitSpace/cppagents/CMakeLists.txt`：
 
 ```cmake
 cmake_minimum_required(VERSION 3.20)
@@ -225,17 +225,17 @@ foreach(lab ${LABS_TO_BUILD})
 endforeach()
 ```
 
-- [ ] **Step 3.2: Verify configure step works (even without Lab 0 yet, will fail on add_subdirectory — that's expected; we'll fix in Task 4)**
+- [ ] **Step 3.2：验证 configure 阶段**（此时 Lab 0 还没建，预期会在 add_subdirectory 处失败——这是正常的，Task 4 会补上）
 
-Run:
+执行：
 ```bash
 cd /Users/afourseven/GitSpace/cppagents
 cmake -B build -S .
 ```
 
-Expected: configure fails with a message about `labs/lab00_skeleton/CMakeLists.txt` not existing. This proves the top-level file is being parsed correctly and FetchContent ran (you should see GoogleTest being downloaded into `build/_deps/`).
+期望：configure 失败，提示 `labs/lab00_skeleton/CMakeLists.txt` 不存在。但在失败之前你应该看到 GoogleTest 被下载到 `build/_deps/`，这证明顶层文件解析正确、FetchContent 已经跑过了。
 
-- [ ] **Step 3.3: Commit**
+- [ ] **Step 3.3：提交**
 
 ```bash
 git add CMakeLists.txt
@@ -244,16 +244,16 @@ git commit -m "build: add top-level CMakeLists for C++20 + lab selection"
 
 ---
 
-## Task 4: Lab 0 source — failing test first (TDD)
+## Task 4：Lab 0 源码 —— 先写测试（TDD 红）
 
 **Files:**
 - Create: `labs/lab00_skeleton/tests/hello_test.cpp`
 - Create: `labs/lab00_skeleton/CMakeLists.txt`
-- Create: `labs/lab00_skeleton/include/cppagents/lab00/hello.hpp` (declaration only at this point)
+- Create: `labs/lab00_skeleton/include/cppagents/lab00/hello.hpp` （此阶段只声明）
 
-- [ ] **Step 4.1: Write the test file FIRST**
+- [ ] **Step 4.1：先写测试文件**
 
-Write `/Users/afourseven/GitSpace/cppagents/labs/lab00_skeleton/tests/hello_test.cpp`:
+写入 `/Users/afourseven/GitSpace/cppagents/labs/lab00_skeleton/tests/hello_test.cpp`：
 
 ```cpp
 #include <gtest/gtest.h>
@@ -273,9 +273,9 @@ TEST(Lab00Hello, GreetsUnicodeName) {
 }
 ```
 
-- [ ] **Step 4.2: Write the header — declaration only, no definition**
+- [ ] **Step 4.2：写头文件 —— 只声明，不实现**
 
-Write `/Users/afourseven/GitSpace/cppagents/labs/lab00_skeleton/include/cppagents/lab00/hello.hpp`:
+写入 `/Users/afourseven/GitSpace/cppagents/labs/lab00_skeleton/include/cppagents/lab00/hello.hpp`：
 
 ```cpp
 #pragma once
@@ -292,9 +292,9 @@ std::string greet(std::string_view name);
 }  // namespace cppagents::lab00
 ```
 
-- [ ] **Step 4.3: Write the Lab 0 CMakeLists.txt**
+- [ ] **Step 4.3：写 Lab 0 的 CMakeLists.txt**
 
-Write `/Users/afourseven/GitSpace/cppagents/labs/lab00_skeleton/CMakeLists.txt`:
+写入 `/Users/afourseven/GitSpace/cppagents/labs/lab00_skeleton/CMakeLists.txt`：
 
 ```cmake
 # Lab 0 — Project Skeleton & CMake
@@ -315,18 +315,18 @@ cppagents_add_gtest(lab00_hello_test
 )
 ```
 
-- [ ] **Step 4.4: Verify the test fails to build (link error, no `greet` impl)**
+- [ ] **Step 4.4：验证测试在链接阶段失败**（因为 `greet` 还没实现）
 
-Run:
+执行：
 ```bash
 cd /Users/afourseven/GitSpace/cppagents
 rm -rf build
 cmake -B build -S . && cmake --build build
 ```
 
-Expected: FAIL during link with an unresolved symbol error for `cppagents::lab00::greet`. This is the "RED" step of TDD — confirming the test exists and references the right symbol.
+期望：链接失败，提示 `cppagents::lab00::greet` undefined。这就是 TDD 的"红"状态——证明测试存在并且引用了正确的符号。
 
-- [ ] **Step 4.5: Commit the failing red state (optional but useful for TDD discipline)**
+- [ ] **Step 4.5：提交红状态**（TDD 习惯，可选但推荐）
 
 ```bash
 git add labs/lab00_skeleton/
@@ -335,14 +335,14 @@ git commit -m "test(lab00): add hello_test (red — no impl yet)"
 
 ---
 
-## Task 5: Implement `greet` and make tests pass
+## Task 5：实现 `greet`，让测试变绿
 
 **Files:**
 - Create: `labs/lab00_skeleton/src/hello.cpp`
 
-- [ ] **Step 5.1: Write the implementation**
+- [ ] **Step 5.1：写实现**
 
-Write `/Users/afourseven/GitSpace/cppagents/labs/lab00_skeleton/src/hello.cpp`:
+写入 `/Users/afourseven/GitSpace/cppagents/labs/lab00_skeleton/src/hello.cpp`：
 
 ```cpp
 #include "cppagents/lab00/hello.hpp"
@@ -361,24 +361,24 @@ std::string greet(std::string_view name) {
 }  // namespace cppagents::lab00
 ```
 
-- [ ] **Step 5.2: Build**
+- [ ] **Step 5.2：构建**
 
-Run:
+执行：
 ```bash
 cd /Users/afourseven/GitSpace/cppagents
 cmake --build build
 ```
 
-Expected: build succeeds; `build/labs/lab00_skeleton/lab00_hello_test` exists.
+期望：构建成功，`build/labs/lab00_skeleton/lab00_hello_test` 文件存在。
 
-- [ ] **Step 5.3: Run the test**
+- [ ] **Step 5.3：运行测试**
 
-Run:
+执行：
 ```bash
 ctest --test-dir build --output-on-failure
 ```
 
-Expected output contains:
+期望输出包含：
 ```
 Test project .../cppagents/build
     Start 1: lab00_hello_test
@@ -386,7 +386,7 @@ Test project .../cppagents/build
 100% tests passed, 0 tests failed out of 1
 ```
 
-- [ ] **Step 5.4: Commit**
+- [ ] **Step 5.4：提交**
 
 ```bash
 git add labs/lab00_skeleton/src/hello.cpp
@@ -395,17 +395,17 @@ git commit -m "feat(lab00): implement greet() to make hello_test pass"
 
 ---
 
-## Task 6: Lab 0 guide document (README)
+## Task 6：Lab 0 引导文档（README）
 
 **Files:**
 - Create: `labs/lab00_skeleton/README.md`
 
-- [ ] **Step 6.1: Write the lab guide (Chinese, per spec)**
+- [ ] **Step 6.1：写 lab 引导文档（中文，遵循 spec 约定）**
 
-Write `/Users/afourseven/GitSpace/cppagents/labs/lab00_skeleton/README.md`:
+写入 `/Users/afourseven/GitSpace/cppagents/labs/lab00_skeleton/README.md`：
 
 ````markdown
-# Lab 0 — 项目骨架与 CMake
+# Lab 0 —— 项目骨架与 CMake
 
 ## 学习目标
 
@@ -485,7 +485,7 @@ ctest --test-dir build --output-on-failure
 本 lab 没有需要毕业到 `common/` 的产物 —— `greet` 仅用于自检，后续 lab 不会复用。
 ````
 
-- [ ] **Step 6.2: Commit**
+- [ ] **Step 6.2：提交**
 
 ```bash
 git add labs/lab00_skeleton/README.md
@@ -494,14 +494,14 @@ git commit -m "docs(lab00): add lab guide README"
 
 ---
 
-## Task 7: Convenience script `scripts/run_all_tests.sh`
+## Task 7：便捷脚本 `scripts/run_all_tests.sh`
 
 **Files:**
 - Create: `scripts/run_all_tests.sh`
 
-- [ ] **Step 7.1: Write the script**
+- [ ] **Step 7.1：写脚本**
 
-Write `/Users/afourseven/GitSpace/cppagents/scripts/run_all_tests.sh`:
+写入 `/Users/afourseven/GitSpace/cppagents/scripts/run_all_tests.sh`：
 
 ```bash
 #!/usr/bin/env bash
@@ -528,25 +528,25 @@ cmake --build "$BUILD_DIR" --parallel
 ctest --test-dir "$BUILD_DIR" --output-on-failure
 ```
 
-- [ ] **Step 7.2: Make it executable**
+- [ ] **Step 7.2：加可执行权限**
 
-Run:
+执行：
 ```bash
 chmod +x /Users/afourseven/GitSpace/cppagents/scripts/run_all_tests.sh
 ```
 
-- [ ] **Step 7.3: Verify it works end-to-end from a clean build**
+- [ ] **Step 7.3：从干净状态端到端验证**
 
-Run:
+执行：
 ```bash
 cd /Users/afourseven/GitSpace/cppagents
 rm -rf build
 ./scripts/run_all_tests.sh
 ```
 
-Expected: configure → build → test all succeed; final line shows `100% tests passed, 0 tests failed out of 1`.
+期望：configure → build → test 全成功，最后一行 `100% tests passed, 0 tests failed out of 1`。
 
-- [ ] **Step 7.4: Commit**
+- [ ] **Step 7.4：提交**
 
 ```bash
 git add scripts/run_all_tests.sh
@@ -555,23 +555,23 @@ git commit -m "chore: add run_all_tests.sh convenience script"
 
 ---
 
-## Task 8: Update top-level README
+## Task 8：更新顶层 README
 
 **Files:**
 - Modify: `README.md`
 
-- [ ] **Step 8.1: Read current README**
+- [ ] **Step 8.1：查看现有 README**
 
-Run:
+执行：
 ```bash
 cat /Users/afourseven/GitSpace/cppagents/README.md
 ```
 
-Note the current content (likely just a title from initial commit).
+记一下当前内容（很可能只是初始 commit 留下的标题）。
 
-- [ ] **Step 8.2: Replace with full README**
+- [ ] **Step 8.2：替换成完整 README**
 
-Write `/Users/afourseven/GitSpace/cppagents/README.md`:
+写入 `/Users/afourseven/GitSpace/cppagents/README.md`：
 
 ````markdown
 # cppagents
@@ -625,26 +625,26 @@ cp .env.example .env
 `.env` 不会被提交。
 ````
 
-- [ ] **Step 8.3: Verify final state of repo**
+- [ ] **Step 8.3：检查仓库状态**
 
-Run:
+执行：
 ```bash
 cd /Users/afourseven/GitSpace/cppagents
 git status
 ```
 
-Expected: only `README.md` is modified.
+期望：只有 `README.md` 被修改。
 
-- [ ] **Step 8.4: Final test run before commit**
+- [ ] **Step 8.4：提交前最后跑一次完整测试**
 
-Run:
+执行：
 ```bash
 ./scripts/run_all_tests.sh
 ```
 
-Expected: all green.
+期望：全绿。
 
-- [ ] **Step 8.5: Commit**
+- [ ] **Step 8.5：提交**
 
 ```bash
 git add README.md
@@ -653,13 +653,13 @@ git commit -m "docs: rewrite README with build instructions and lab index"
 
 ---
 
-## Acceptance Criteria (Lab 0 Complete)
+## 验收标准（Lab 0 完成的判定）
 
-- [ ] `cmake -B build -S .` configures cleanly (downloads GoogleTest via FetchContent)
-- [ ] `cmake --build build` builds with zero warnings on clang/gcc
-- [ ] `ctest --test-dir build --output-on-failure` reports `100% tests passed, 0 tests failed out of 1` (the one test being `lab00_hello_test`, which itself contains 3 cases)
-- [ ] `./scripts/run_all_tests.sh lab00` works as a shortcut
-- [ ] Git log shows ~8 small, well-scoped commits
-- [ ] `labs/lab00_skeleton/README.md` exists with the 6 standard sections (学习目标 / 背景知识 / 任务清单 / C++ 新特性提示 / 如何验证 / 延伸阅读)
+- [ ] `cmake -B build -S .` 干净 configure 成功（首次会下载 GoogleTest）
+- [ ] `cmake --build build` 在 clang / gcc 下零警告通过
+- [ ] `ctest --test-dir build --output-on-failure` 显示 `100% tests passed, 0 tests failed out of 1`（这 1 个测试是 `lab00_hello_test`，内含 3 个 case）
+- [ ] `./scripts/run_all_tests.sh lab00` 可作快捷方式工作
+- [ ] git log 大约 8 个小而聚焦的 commit
+- [ ] `labs/lab00_skeleton/README.md` 存在，包含 6 个标准段落（学习目标 / 背景知识 / 任务清单 / C++ 新特性提示 / 如何验证 / 延伸阅读）
 
-When all the above pass, Lab 0 is done and we can move on to writing the Lab 1 implementation plan.
+以上全过之后，Lab 0 完成，接下来可以写 Lab 1（消息类型与 `std::variant`）的实现计划。
