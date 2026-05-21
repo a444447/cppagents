@@ -30,12 +30,13 @@ list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake)
 # Testing infrastructure (must come before adding lab subdirs)
 enable_testing()
 include(FetchGoogleTest)
+include(FetchJson)
 
 # Lab selection: -DCPPAGENTS_LAB=lab00 builds only that lab.
 # Default (empty) builds all available labs.
 set(CPPAGENTS_LAB "" CACHE STRING "Which lab to build (e.g. lab00). Empty = all.")
 
-set(ALL_LABS lab00_skeleton)
+set(ALL_LABS lab00_skeleton lab01_message_variant)
 
 if(CPPAGENTS_LAB STREQUAL "")
     set(LABS_TO_BUILD ${ALL_LABS})
