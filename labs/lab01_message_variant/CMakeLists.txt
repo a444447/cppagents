@@ -34,3 +34,8 @@ cppagents_add_gtest(lab01_message_test
     SOURCES tests/message_test.cpp
     LINKS lab01_message
     )
+
+cppagents_add_gtest(lab01_message_json_test
+    SOURCES tests/message_json_test.cpp
+    LINKS lab01_message
+    )
