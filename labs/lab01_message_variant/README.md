@@ -285,8 +285,10 @@ ctest --test-dir build --output-on-failure
 
 ---
 
-## 毕业到 `common/`
+## 毕业到 `common/` ✅
 
-本 lab 完成后，`message.hpp`、`message_json.hpp`、`overload.hpp` 及其实现是后续每个 lab 都要用的核心类型。它们会在 **Lab 2** 的实现计划里被"毕业"到 `common/cppagents/`，届时把命名空间从 `cppagents::lab01` 收敛到 `cppagents`。本 lab 暂时保留在 `lab01` 命名空间下。
+**已在 Lab 2 完成。** `message.hpp`、`message_json.hpp`、`overload.hpp` 及其实现现在住在 `common/include/cppagents/` 与 `common/src/`，命名空间是 `cppagents::`（不再带 `lab01`）。
+
+本目录现在是 **tests-only**：保留两个测试文件作为毕业后代码的回归校验，`include/` 与 `src/` 已删除。`CMakeLists.txt` 不再 build library，只注册测试并 link `cppagents_common`。
 
 **下一站：** Lab 2 —— JSON 与 nlohmann/json（完整的 chat completion 请求/响应封装）。

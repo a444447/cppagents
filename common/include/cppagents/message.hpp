@@ -6,7 +6,7 @@
 #include <variant>
 #include <vector>
 
-namespace cppagents::lab01 {
+namespace cppagents {
 
 struct SystemMessage {
     std::string content;
@@ -52,12 +52,10 @@ using Message = std::variant<SystemMessage, UserMessage,
 enum class Role { System, User, Assistant, Tool };
 
 // Returns which role the given message carries.
-// Implement in src/message.cpp using std::visit + the overload pattern.
 Role role(const Message& msg);
 
 // Returns the wire-format string for a role:
 // System -> "system", User -> "user", Assistant -> "assistant", Tool -> "tool".
-// Implement in src/message.cpp.
 std::string_view to_string(Role r);
 
-}  // namespace cppagents::lab01
+}  // namespace cppagents

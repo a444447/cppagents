@@ -2,9 +2,9 @@
 
 #include <variant>
 
-#include "cppagents/lab01/message.hpp"
+#include "cppagents/message.hpp"
 
-using namespace cppagents::lab01;
+using namespace cppagents;
 
 TEST(Lab01Message, ConstructSystem) {
     Message msg = SystemMessage{"You are helpful."};

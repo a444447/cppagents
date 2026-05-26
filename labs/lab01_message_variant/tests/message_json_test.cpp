@@ -4,10 +4,10 @@
 
 #include <vector>
 
-#include "cppagents/lab01/message.hpp"
-#include "cppagents/lab01/message_json.hpp"
+#include "cppagents/message.hpp"
+#include "cppagents/message_json.hpp"
 
-using namespace cppagents::lab01;
+using namespace cppagents;
 using nlohmann::json;
 
 TEST(Lab01MessageJson, SystemToJson) {
