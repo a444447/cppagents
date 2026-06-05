@@ -11,3 +11,11 @@
 #
 # 这一步证明毕业后的代码（住在 common/，命名空间 cppagents::）
 # 对外部 consumer（这里就是测试本身）是完全可用的。
+cppagents_add_gtest(lab01_message_test
+    SOURCES tests/message_test.cpp
+    LINKS cppagents_common
+)
+cppagents_add_gtest(lab01_message_json_test
+    SOURCES tests/message_json_test.cpp
+    LINKS cppagents_common
+)
