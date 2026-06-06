@@ -149,6 +149,28 @@ cppagents/
 
 每个 lab README 会说明"本 lab 完成后哪些接口会毕业到 common/"。
 
+### Lab 交付方式（"动手学习"原则）
+
+每个 lab 的 plan 获批后，把它**交付成可直接上手做的练习**。每一份交付物的状态：
+
+| 产物 | 交付状态 |
+|---|---|
+| `labs/labXX/README.md` 引导文档 | 写完整；含展开的 gtest 与 C++ 语法教学注释 |
+| `labs/labXX/CMakeLists.txt` 及相关 `.cmake` | 骨架 + TODO 注释，由用户练习填写 |
+| `labs/labXX/tests/` 测试文件 | 写完整（是验证标尺，也是公共符号的契约，用户不修改） |
+| `include/` 头文件 | **Lab 1–3**：写完整声明 + 文档注释。<br/>**Lab 4 起**：给结构骨架 + TODO 提示，关键签名部分给定（让 `tests/` 能引用得到），次要成员/helper 由用户补完。plan 附录留一份参考完整实现。 |
+| `src/` 实现文件 | 函数签名骨架 + TODO 注释，**函数体留空给用户写**。plan 文档保留完整参考实现供卡住时对照。 |
+| demo / CLI 入口的 `main` | stub + TODO，不是脚手架 |
+| 顶层 `CMakeLists.txt` 的 `ALL_LABS` / 顶层 `README.md` 索引 | 由用户改，不要替他改 |
+
+**触发时机**：plan 获批之后，不是写 plan 时。
+
+**留给用户的工作量随 lab 难度递增**。至少应包含：2 个有实质算法/资源管理逻辑的 `.cpp` TODO + demo `main` + CMake 工程决策（`find_package` 位置、target 配置、e2e 注册）+ 头文件设计空间（lab04 起）。
+
+**Plan 文档结构**：plan 自身**始终包含完整参考实现**（plan 是教学资料 + 未来 reviewer 的核对依据）；落到仓库的文件按上表 stub 化。
+
+**写 plan 时**："写引导文档"作为早期 Task（1 或 2），引导内容展开讲该 lab 用到的 gtest 写法和值得关注的现代 C++ 语法，不只罗列特性名。
+
 ---
 
 ## 7. 不在本设计范围内的事项（YAGNI）
