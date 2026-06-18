@@ -30,3 +30,28 @@
 #            ENVIRONMENT "LAB03_CHAT_DEMO=$<TARGET_FILE:lab03_chat_demo>")
 #
 #      Python3 也可以放在 lab 局部，不必侵入到顶层 / common。
+
+cppagents_add_gtest(lab03_result_test
+    SOURCES tests/result_test.cpp
+    LINKS cppagents_common
+)
+
+cppagents_add_gtest(lab03_deepseek_client_test
+    SOURCES tests/deepseek_client_test.cpp
+    LINKS cppagents_common
+)
+
+target_include_directories(lab03_deepseek_client_test PRIVATE tests)
+
+add_executable(lab03_chat_demo src/chat_demo.cpp)
+target_link_libraries(lab03_chat_demo PRIVATE cppagents_common)
+target_compile_features(lab03_chat_demo PRIVATE cxx_std_20)
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(
+    NAME lab03_e2e
+    COMMAND ${Python3_EXECUTABLE} -m pytest -q
+            ${CMAKE_CURRENT_SOURCE_DIR}/e2e/test_chat.py
+)
+set_tests_properties(lab03_e2e PROPERTIES
+    ENVIRONMENT "LAB03_CHAT_DEMO=$<TARGET_FILE:lab03_chat_demo>")

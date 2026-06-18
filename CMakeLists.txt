@@ -36,7 +36,7 @@ include(FetchJson)
 # Default (empty) builds all available labs.
 set(CPPAGENTS_LAB "" CACHE STRING "Which lab to build (e.g. lab00). Empty = all.")
 
-set(ALL_LABS lab00_skeleton lab01_message_variant lab02_chat_envelope)
+set(ALL_LABS lab00_skeleton lab01_message_variant lab02_chat_envelope lab03_http_client)
 
 
 
