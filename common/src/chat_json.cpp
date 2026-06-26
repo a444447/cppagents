@@ -1,7 +1,7 @@
 #include "cppagents/chat_json.hpp"
 
 #include "cppagents/message_json.hpp"  // brings Message to_json/from_json into scope
-
+#include "cppagents/tool_json.hpp"     // brings ToolSchema to_json/from_json into scope
 namespace cppagents {
 
 void to_json(nlohmann::json& j, const ChatRequest& r) {
@@ -17,6 +17,9 @@ void to_json(nlohmann::json& j, const ChatRequest& r) {
     if (r.max_tokens.has_value()) {
         j["max_tokens"] = *r.max_tokens;
     }
+    if (r.tools.has_value()) {
+        j["tools"] = *r.tools;
+    }
     
 }
 
@@ -31,6 +34,9 @@ void from_json(const nlohmann::json& j, ChatRequest& r) {
     }
     if (j.contains("max_tokens")) {
         r.max_tokens = j.at("max_tokens").get<int>();
+    }
+    if (j.contains("tools")) {
+        r.tools = j.at("tools").get<std::vector<ToolSchema>>();
     }
 }
 

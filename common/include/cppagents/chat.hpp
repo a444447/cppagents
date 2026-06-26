@@ -3,7 +3,7 @@
 #include <optional>
 #include <string>
 #include <vector>
-
+#include "cppagents/tool.hpp"
 #include "cppagents/message.hpp"
 
 namespace cppagents {
@@ -16,6 +16,7 @@ struct ChatRequest {
     std::vector<Message> messages;
     std::optional<double> temperature;       // typically 0..2
     std::optional<int> max_tokens;
+    std::optional<std::vector<ToolSchema>> tools;  // Lab 4
     bool operator==(const ChatRequest&) const = default;
 };
 

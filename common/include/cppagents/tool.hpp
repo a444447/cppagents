@@ -28,6 +28,7 @@ struct ToolSchema {
     bool operator==(const ToolSchema&) const = default;
 };
 
+
 // A tool = a schema + an erased callback. The registry stores Tool instances;
 // callers normally don't construct Tool directly (they go through
 // ToolRegistry::register_tool which does the type erasure).
@@ -45,6 +46,8 @@ private:
     //   提示：value 类型即可，不需要指针 / unique_ptr。
     //   schema 字段一旦放好，accessor schema() 就是单行 return；
     //   callback 字段同理。
+    ToolSchema schema_;
+    Callback callback_;
 };
 
 }  // namespace cppagents

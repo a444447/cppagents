@@ -7,7 +7,7 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
-
+#include <map>
 #include <nlohmann/json.hpp>
 
 #include "cppagents/result.hpp"
@@ -48,6 +48,7 @@ private:
     //   提示：tool 数量是个位数，性能不是问题。简单 map / unordered_map 都行。
     //   推荐 std::map<std::string, Tool> —— 有序，list_schemas() 输出稳定。
     //   选好后给个名字（下面模板体里要用到）。
+    std::map<std::string, Tool> tools_;
 };
 
 // ---- template body lives in the header ----
@@ -55,6 +56,60 @@ private:
 template <typename Args>
 void ToolRegistry::register_tool(ToolSchema schema,
                                  std::function<Result<std::string>(const Args&)> fn) {
+    auto callback = [s = schema, f = std::move(fn)](const nlohmann::json& args) -> Result<std::string> {
+        for (const auto& key : s.required) {
+            if (!args.contains(key)) {
+                return Error{
+                    .message = "missing required arg: " + key,
+                    .category = "tool",
+                };
+            }
+        }
+        if constexpr (std::is_same_v<Args, nlohmann::json>) {
+            return f(args);
+        } else {
+            try {
+                Args typed = args.get<Args>();   // requires ADL from_json
+                return f(typed);
+            } catch (const std::exception& e) {
+                return Error{
+                    .message = "arg parse failed: " + std::string{e.what()},
+                    .category = "tool",
+                };
+            }
+        }
+    };
+    auto name = schema.name;
+    tools_.insert_or_assign(std::move(name), Tool{std::move(schema), std::move(callback)});
+        // TODO(lab04-A): 这是 lab04 主战场。包三层：
+        //
+        //   (1) 把 schema 和 typed fn capture 进一个 Tool::Callback lambda，
+        //       lambda 接 const nlohmann::json& args，返回 Result<std::string>。
+        //
+        //   (2) Lambda 体内先做 required 校验：
+        //         for (const auto& key : s.required) {
+        //             if (!args.contains(key)) {
+        //                 return Error{
+        //                     .message = "missing required arg: " + key,
+        //                     .category = "tool",
+        //                 };
+        //             }
+        //         }
+        //
+        //   (3) 然后用 if constexpr 分支：
+        //         if constexpr (std::is_same_v<Args, nlohmann::json>) {
+        //             return f(args);
+        //         } else {
+        //             try {
+        //                 Args typed = args.get<Args>();   // requires ADL from_json
+        //                 return f(typed);
+        //             } catch (const std::exception& e) {
+        //                 return Error{
+        //                     .message = "arg parse failed: " + std::string{e.what()},
+        //                     .category = "tool",
+        //                 };
+        //             }
+        //         }
     // TODO(lab04-A): 这是 lab04 主战场。包三层：
     //
     //   (1) 把 schema 和 typed fn capture 进一个 Tool::Callback lambda，
@@ -90,7 +145,6 @@ void ToolRegistry::register_tool(ToolSchema schema,
     //
     //   小坑：capture 时 schema 复制一份（后面 (4) 还要 std::move(schema)），
     //   fn 用 std::move 进 lambda 即可。
-    (void)schema; (void)fn;
 }
 
 }  // namespace cppagents
